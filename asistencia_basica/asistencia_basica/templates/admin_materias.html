@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Materias{% endblock %}
+{% block contenido %}
+<p><a href="{{ url_for('inicio_admin') }}">&larr; Usuarios</a></p>
+<h1>Materias</h1>
+<h2>Crear materia</h2>
+<form method="post" class="caja">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label for="crear-codigo">Código</label><input id="crear-codigo" type="text" name="codigo" required>
+  <label for="crear-nombre">Nombre</label><input id="crear-nombre" type="text" name="nombre" required>
+  <label for="crear-grupo">Grupo</label><input id="crear-grupo" type="text" name="grupo" required>
+  <label for="crear-docente">Correo del docente</label><input id="crear-docente" type="email" name="docente" required>
+  <label for="crear-horas">Horas por clase</label><input id="crear-horas" type="number" name="horas_clase" value="4" min="1">
+  <label for="crear-limite">Límite de horas de falla (al llegar a este total pierde la materia)</label>
+  <input id="crear-limite" type="number" name="limite" value="6" min="1">
+  <button type="submit">Crear materia</button>
+</form>
+<div class="tabla-scroll">
+<table>
+  <tr><th scope="col">Código</th><th scope="col">Materia</th><th scope="col">Grupo</th><th scope="col">Docente</th><th scope="col">Horas por clase</th><th scope="col">Límite (horas)</th><th scope="col">Inscritos</th><th scope="col">Acción</th></tr>
+  {% for m in materias %}
+  <tr><td>{{ m['codigo'] }}</td><td>{{ m['nombre'] }}</td><td>{{ m['grupo'] }}</td><td>{{ m['docente'] }}</td>
+      <td>{{ m['horas_clase'] }}</td><td>{{ m['limite'] }}</td><td>{{ m['inscritos'] }}</td>
+      <td><a href="{{ url_for('detalle_materia_admin', materia_id=m['id']) }}">Administrar</a></td></tr>
+  {% else %}
+  <tr><td colspan="8">Aún no hay materias.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

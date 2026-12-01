@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Código</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body class="cuerpo-marco">
+  <main class="caja centrado" aria-label="Código de la clase">
+  <h1 class="oculto">Código de la clase</h1>
+  {% if codigo %}
+    <p>Código actual (cambia cada {{ clase['intervalo'] }} s):</p>
+    <p class="codigo-grande">{{ codigo }}</p>
+    <p>Cambia en {{ restante }} s &nbsp;|&nbsp; Registrados: <b>{{ presentes }} de {{ total }}</b></p>
+    <p>Minutos desde el inicio: {{ minutos }}.
+      {% if fase == "vencido" %}<b class="rojo">Ya pasaron {{ limite }} min: el código no se acepta, marca a mano.</b>
+      {% elif fase == "tarde" %}<b class="rojo">Quien registre ahora queda como Tarde.</b>
+      {% else %}Puntual hasta el minuto {{ tarde }}; el código se acepta hasta el minuto {{ limite }}.{% endif %}</p>
+  {% else %}
+    <p>La clase está cerrada.</p>
+  {% endif %}
+  </main>
+  {% if codigo %}
+  <script>
+    // Se recarga cada 2 segundos para mostrar el código vigente
+    setTimeout(function () { window.location.reload(); }, 2000);
+  </script>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}Historial{% endblock %}
+{% block contenido %}
+<p><a href="{{ url_for('inicio_estudiante') }}">&larr; Volver</a></p>
+<h1>{{ materia['nombre'] }} (grupo {{ materia['grupo'] }})</h1>
+<p>Clases: {{ materia['clases'] }} | Asistidas: {{ materia['asistidas'] }} | Tardanzas: {{ materia['tardes'] }} | Horas de falla: {{ materia['horas_falla']|horas }} de {{ materia['limite'] }} permitidas (cada clase dura {{ materia['horas_clase'] }} h)</p>
+{% if materia['estado'] == 'perdida' %}<p class="mensaje error">Llegaste al límite de horas de falla: pierdes la materia por inasistencia.</p>{% endif %}
+<div class="tabla-scroll">
+<table>
+  <tr><th scope="col">Fecha</th><th scope="col">Hora</th><th scope="col">Resultado</th><th scope="col">Horas de falla</th></tr>
+  {% for c in clases %}
+  <tr><td>{{ c['inicio']|fecha }}</td><td>{{ c['inicio']|hora }}</td>
+      <td>{% if c['metodo'] %}{% if c['estado'] == 'tarde' %}<b class="rojo">Tarde</b>{% else %}Presente{% endif %} ({{ c['metodo'] }}){% else %}<span class="rojo">Ausente</span>{% endif %}</td><td>{% if c['metodo'] %}{{ c['horas_falla']|horas }}{% else %}{{ materia['horas_clase'] }}{% endif %}</td></tr>
+  {% else %}
+  <tr><td colspan="4">Aún no hay clases cerradas.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

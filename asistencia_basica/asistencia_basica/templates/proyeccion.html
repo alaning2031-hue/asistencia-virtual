@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Proyección{% endblock %}
+{% block contenido %}
+<div class="centrado">
+  <h1>{{ clase['materia'] }} (grupo {{ clase['grupo'] }})</h1>
+  <p class="codigo-enorme">{{ codigo }}</p>
+  <p>Cambia en {{ restante }} s</p>
+  <img src="{{ url_for('codigo_qr') }}" alt="QR" width="240">
+  <p>Presentes: {{ presentes }} de {{ total }}</p>
+</div>
+<script>
+  // Se recarga cada 2 segundos para mostrar el código vigente
+  setTimeout(function () { window.location.reload(); }, 2000);
+</script>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Clases{% endblock %}
+{% block contenido %}
+<p><a href="{{ url_for('inicio_docente') }}">&larr; Mis materias</a></p>
+<h1>{{ materia['nombre'] }} (grupo {{ materia['grupo'] }})</h1>
+<p>
+  <a href="{{ url_for('reporte', materia_id=materia['id'], formato='xlsx') }}">Descargar Excel</a> |
+  <a href="{{ url_for('reporte', materia_id=materia['id'], formato='csv') }}">Descargar CSV</a>
+  (solo clases cerradas)
+</p>
+<div class="tabla-scroll">
+<table>
+  <tr><th scope="col">#</th><th scope="col">Fecha</th><th scope="col">Hora</th><th scope="col">Presentes</th><th scope="col">Estado</th><th scope="col">Acción</th></tr>
+  {% for c in clases %}
+  <tr>
+    <td>{{ clases|length - loop.index0 }}</td><td>{{ c['inicio']|fecha }}</td><td>{{ c['inicio']|hora }}</td>
+    <td>{{ c['presentes'] }} de {{ c['total'] }}</td>
+    <td>{% if c['activa'] %}En curso{% else %}Cerrada{% endif %}</td>
+    <td><a href="{{ url_for('ver_clase', sesion_id=c['id']) }}">{% if c['activa'] %}Abrir{% else %}Ver / corregir{% endif %}</a></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">Aún no hay clases.</td></tr>
+  {% endfor %}
+</table>
+</div>
+
+<h2>Horas de falla por estudiante</h2>
+<p>Cada clase dura {{ materia['horas_clase'] }} h. Con {{ materia['limite'] }} horas de falla el estudiante pierde la materia por inasistencia.</p>
+<div class="tabla-scroll">
+<table>
+  <tr><th scope="col">Código</th><th scope="col">Nombre</th><th scope="col">Horas de falla</th><th scope="col">Estado</th></tr>
+  {% for r in resumen %}
+  <tr><td>{{ r['codigo'] }}</td><td>{{ r['nombre'] }}</td><td>{{ r['horas_falla']|horas }}</td>
+      <td>{% if r['estado'] == 'perdida' %}<b class="rojo">Pierde por inasistencia</b>{% elif r['estado'] == 'riesgo' %}<span class="rojo">En riesgo</span>{% else %}Normal{% endif %}</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

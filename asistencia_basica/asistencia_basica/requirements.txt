@@ -1,0 +1,6 @@
+flask
+flask-compress
+waitress
+openpyxl
+segno
+pytest

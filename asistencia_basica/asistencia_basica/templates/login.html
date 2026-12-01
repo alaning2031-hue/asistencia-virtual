@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block contenido %}
+<div class="login">
+<img src="{{ url_for('static', filename='logo-unipamplona.png') }}" alt="Universidad de Pamplona" class="escudo-grande">
+<h1>Asistencia Virtual</h1>
+<form method="post" class="caja">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label for="correo">Correo institucional</label>
+  <input id="correo" type="email" name="correo" required placeholder="nombre@unipamplona.edu.co" autocomplete="username">
+  <label for="clave">Contraseña</label>
+  <input id="clave" type="password" name="clave" required autocomplete="current-password">
+  <button type="submit">Entrar</button>
+</form>
+</div>
+{% endblock %}

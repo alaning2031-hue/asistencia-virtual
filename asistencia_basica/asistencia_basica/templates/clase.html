@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}Clase{% endblock %}
+{% block contenido %}
+<p><a href="{{ url_for('clases_de_la_materia', materia_id=clase['materia_id']) }}">&larr; Clases de la materia</a></p>
+<h1>{{ clase['materia'] }} (grupo {{ clase['grupo'] }}) - {{ clase['inicio']|fecha }} {{ clase['inicio']|hora }}</h1>
+
+{% if clase['activa'] %}
+{# El código va en un recuadro aparte que se recarga solo; esta página no se recarga
+   para no borrar lo que el docente escribe en la lista. #}
+<iframe src="{{ url_for('codigo_de_la_clase', sesion_id=clase['id']) }}" class="marco-codigo" title="Código de la clase"></iframe>
+<div class="caja centrado">
+  <p><a href="{{ url_for('proyeccion', sesion_id=clase['id']) }}" target="_blank">Abrir pantalla para proyectar</a></p>
+  <form method="post" action="{{ url_for('cerrar_clase', sesion_id=clase['id']) }}"
+        data-confirmar="¿Cerrar la clase? Los estudiantes ya no podrán registrar el código.">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <button type="submit" class="peligro">Cerrar clase</button>
+  </form>
+</div>
+{% else %}
+<p class="mensaje ok">Clase cerrada. Puedes corregir la asistencia manualmente.</p>
+{% endif %}
+
+<h2>Asistentes: {{ presentes }} de {{ estudiantes|length }}</h2>
+<p><a href="{{ url_for('ver_clase', sesion_id=clase['id']) }}">Actualizar lista</a>
+   &nbsp;(Horas de falla: 0 = llegó a tiempo; si llegó tarde, indica cuántas horas de la clase faltó.)</p>
+<div class="tabla-scroll">
+<table>
+  <tr><th scope="col">Código</th><th scope="col">Nombre</th><th scope="col">Estado</th><th scope="col">Horas de falla</th><th scope="col">Marcar a mano</th></tr>
+  {% for e in estudiantes %}
+  <tr id="e{{ e['id'] }}">
+    <td>{{ e['codigo'] }}</td><td>{{ e['nombre'] }}</td>
+    <td>{% if e['metodo'] %}{% if e['estado'] == 'tarde' %}<b class="rojo">Tarde</b>{% else %}Presente{% endif %} ({{ e['metodo'] }}){% else %}Ausente{% endif %}</td>
+    <td>{% if e['metodo'] %}{{ e['horas_falla']|horas }}{% else %}{{ clase['horas_clase'] }} (ausente){% endif %}</td>
+    <td>
+      <form method="post" action="{{ url_for('registro_manual', sesion_id=clase['id']) }}" class="en-linea">
+        <input type="hidden" name="csrf" value="{{ csrf() }}">
+        <input type="hidden" name="estudiante_id" value="{{ e['id'] }}">
+        <input type="hidden" name="presente" value="1">
+        <label for="horas-{{ e['id'] }}" class="oculto">Horas de falla de {{ e['nombre'] }}</label>
+        <input id="horas-{{ e['id'] }}" type="number" name="horas_falla" min="0" max="{{ clase['horas_clase'] }}" step="0.5"
+               value="{{ e['horas_falla']|horas if e['metodo'] else 0 }}" class="horas">
+        <button type="submit">{% if e['metodo'] %}Guardar{% else %}Marcar presente{% endif %}</button>
+      </form>
+      {% if e['metodo'] %}
+      <form method="post" action="{{ url_for('registro_manual', sesion_id=clase['id']) }}" class="en-linea">
+        <input type="hidden" name="csrf" value="{{ csrf() }}">
+        <input type="hidden" name="estudiante_id" value="{{ e['id'] }}">
+        <input type="hidden" name="presente" value="0"><button type="submit">Quitar</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5">Esta materia no tiene estudiantes inscritos.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+/* Colores tomados del escudo: azul oscuro, rojo y dorado */
+:root { --azul: #111446; --rojo: #cf1e19; --dorado: #f7a615; --gris: #f3f4f8; --borde: #d5d8e6; }
+body { font-family: Arial, sans-serif; margin: 0; background: var(--gris); color: #222; }
+header { background: var(--azul); color: white; padding: 8px 14px; display: flex; flex-wrap: wrap;
+         align-items: center; gap: 12px; border-bottom: 4px solid var(--dorado); }
+header a { color: var(--dorado); }
+.escudo { height: 64px; background: white; padding: 3px; border-radius: 6px; }
+.nombre-sistema { font-weight: bold; font-size: 20px; margin-right: auto; }
+.nombre-sistema small { display: block; font-weight: normal; font-size: 12px; color: #c9cbe0; }
+.usuario { font-size: 14px; }
+main { max-width: 950px; margin: 0 auto; padding: 14px; min-height: 60vh; }
+footer { text-align: center; font-size: 12px; color: #666; padding: 16px; }
+h1, h2, h3 { color: var(--azul); }
+h2 { border-left: 5px solid var(--dorado); padding-left: 8px; }
+h3 small { font-weight: normal; color: #555; font-size: 14px; }
+a { color: var(--azul); }
+.caja { background: white; border: 1px solid var(--borde); border-radius: 6px; padding: 14px; margin-bottom: 14px; }
+label { display: block; margin-top: 8px; }
+input, select, textarea { width: 100%; box-sizing: border-box; padding: 8px; font-size: 16px; margin-top: 4px;
+                          border: 1px solid #aab; border-radius: 4px; }
+button { padding: 8px 14px; font-size: 15px; margin-top: 10px; cursor: pointer; background: var(--azul);
+         color: white; border: none; border-radius: 4px; }
+button:hover { background: #1f2a7a; }
+.peligro { background: var(--rojo); }
+.peligro:hover { background: #a31611; }
+.en-linea { display: inline; }
+.en-linea button, .en-linea select { width: auto; margin-top: 0; }
+.en-linea select { display: inline-block; }
+header .en-linea button { background: var(--dorado); color: var(--azul); }
+.mensaje { padding: 10px; border: 1px solid; border-radius: 4px; }
+.mensaje.ok { background: #e6f4e6; border-color: #7a7; }
+.mensaje.error { background: #fbe6e6; border-color: #c77; }
+.tabla-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: white; }
+th, td { border: 1px solid var(--borde); padding: 6px; text-align: left; font-size: 14px; }
+th { background: #e3e5f3; color: var(--azul); }
+.rojo { color: var(--rojo); }
+.centrado { text-align: center; }
+.codigo-grande { font-size: clamp(32px, 10vw, 48px); font-family: monospace; letter-spacing: 0.1em; font-weight: bold; margin: 8px 0; color: var(--azul); }
+/* clamp: en celular se achica para que el código quepa completo */
+.codigo-enorme { font-size: clamp(40px, 13vw, 110px); font-family: monospace; letter-spacing: 0.1em; font-weight: bold; margin: 10px 0; color: var(--azul); }
+.codigo-campo { font-size: 24px; text-transform: uppercase; letter-spacing: 4px; }
+.horas { width: 70px; display: inline-block; }
+/* Texto solo para lectores de pantalla (etiquetas de campos que ya se entienden por la tabla) */
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Pantalla de inicio de sesión */
+.login { max-width: 380px; margin: 20px auto; text-align: center; }
+.escudo-grande { height: 170px; }
+.login .caja { text-align: left; }
+.login button { width: 100%; }
+/* Fichas de resumen */
+.fichas { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.ficha { flex: 1; min-width: 130px; background: white; border: 1px solid var(--borde); border-top: 4px solid var(--dorado);
+         border-radius: 6px; padding: 10px; text-align: center; color: #444; }
+.ficha b { display: block; font-size: 28px; color: var(--azul); }
+.ficha.alerta { border-top-color: var(--rojo); }
+.ficha.alerta b { color: var(--rojo); }
+.etiqueta.verde { background: #2e8b57; color: white; }
+.etiqueta { white-space: nowrap; display: inline-block; background: var(--dorado); color: var(--azul); font-size: 12px; padding: 2px 8px; border-radius: 10px; margin-left: 6px; }
+/* Barra de horas de falla */
+.barra { display: block; width: 100%; background: #e3e5f3; height: 14px; border-radius: 7px; overflow: hidden; }
+.relleno { fill: #2e8b57; }
+.relleno.riesgo { fill: var(--dorado); }
+.relleno.perdida { fill: var(--rojo); }
+/* Recuadro del código dentro de la página de la clase */
+.marco-codigo { width: 100%; height: 260px; border: none; display: block; }
+@media (max-width: 600px) { .marco-codigo { height: 340px; } }
+.cuerpo-marco { background: transparent; margin: 0; }
+.cuerpo-marco .caja { margin: 0; }

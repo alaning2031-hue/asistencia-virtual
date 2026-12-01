@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Asistencia Virtual{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+  <header>
+    <img src="{{ url_for('static', filename='logo-unipamplona.png') }}" alt="Universidad de Pamplona" class="escudo">
+    <span class="nombre-sistema">Asistencia Virtual<small>Universidad de Pamplona</small></span>
+    {% if g.usuario %}
+    <span class="usuario">{{ g.usuario['nombre'] }} ({{ g.usuario['rol'] }})</span>
+    <a href="{{ url_for('cambiar_clave') }}">Cambiar contraseña</a>
+    <form method="post" action="{{ url_for('salir') }}" class="en-linea">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <button type="submit">Cerrar sesión</button>
+    </form>
+    {% endif %}
+  </header>
+  <main>
+    {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+      <p class="mensaje {{ categoria }}">{{ mensaje }}</p>
+    {% endfor %}
+    {% block contenido %}{% endblock %}
+  </main>
+  <footer>Universidad de Pamplona - Sistema de Asistencia Virtual</footer>
+  <script>
+    // Formularios con data-confirmar: piden confirmación antes de enviarse (eliminar, cerrar clase...)
+    document.addEventListener("submit", function (evento) {
+      var mensaje = evento.target.getAttribute("data-confirmar");
+      if (mensaje && !window.confirm(mensaje)) {
+        evento.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>

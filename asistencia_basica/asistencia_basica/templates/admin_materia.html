@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titulo %}Materia{% endblock %}
+{% block contenido %}
+<p><a href="{{ url_for('materias_admin') }}">&larr; Materias</a></p>
+<h1>{{ materia['nombre'] }} (grupo {{ materia['grupo'] }})</h1>
+<form method="post" class="caja">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <input type="hidden" name="accion" value="guardar">
+  <label for="materia-docente">Correo del docente</label>
+  <input id="materia-docente" type="email" name="docente" value="{{ materia['docente_correo'] }}" required>
+  <label for="materia-horas">Horas por clase</label>
+  <input id="materia-horas" type="number" name="horas_clase" value="{{ materia['horas_clase'] }}" min="1">
+  <label for="materia-limite">Límite de horas de falla</label>
+  <input id="materia-limite" type="number" name="limite" value="{{ materia['limite'] }}" min="1">
+  <button type="submit">Guardar cambios</button>
+</form>
+<h2>Inscribir estudiantes</h2>
+<form method="post" class="caja">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <input type="hidden" name="accion" value="inscribir">
+  <label for="materia-correos">Correos de los estudiantes (separados por espacio, coma, punto y coma o salto de línea)</label>
+  <textarea id="materia-correos" name="correos" rows="4"></textarea>
+  <button type="submit">Inscribir</button>
+</form>
+<h2>Inscritos ({{ inscritos|length }})</h2>
+<div class="tabla-scroll">
+<table>
+  <tr><th scope="col">Código</th><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Acción</th></tr>
+  {% for e in inscritos %}
+  <tr><td>{{ e['codigo'] }}</td><td>{{ e['nombre'] }}</td><td>{{ e['correo'] }}</td>
+    <td><form method="post" class="en-linea"
+              data-confirmar="¿Retirar a {{ e['nombre'] }} de esta materia?">
+      <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="accion" value="quitar">
+      <input type="hidden" name="estudiante_id" value="{{ e['id'] }}"><button type="submit">Quitar</button></form></td></tr>
+  {% else %}
+  <tr><td colspan="4">No hay estudiantes inscritos.</td></tr>
+  {% endfor %}
+</table>
+</div>
+
+<h2>Eliminar materia</h2>
+<form method="post" class="caja"
+      data-confirmar="¿Eliminar {{ materia['nombre'] }} (grupo {{ materia['grupo'] }})? Se borran también sus clases y asistencias. Esto no se puede deshacer.">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <input type="hidden" name="accion" value="eliminar">
+  <p>Borra la materia con todas sus clases, asistencias e inscripciones.</p>
+  <button type="submit" class="peligro">Eliminar materia</button>
+</form>
+{% endblock %}

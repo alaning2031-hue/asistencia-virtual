@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}Estudiante{% endblock %}
+{% block contenido %}
+<h1>Mi asistencia</h1>
+<div class="fichas">
+  <div class="ficha"><b>{{ materias|length }}</b>Materias</div>
+  <div class="ficha"><b>{{ en_curso }}</b>Clases en curso</div>
+  <div class="ficha {% if en_riesgo %}alerta{% endif %}"><b>{{ en_riesgo }}</b>Materias en riesgo</div>
+</div>
+
+<h2>Registrar asistencia</h2>
+<form method="post" action="{{ url_for('registrar_asistencia') }}" class="caja">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label for="codigo">Código que muestra el docente (6 letras y números)</label>
+  <input id="codigo" type="text" name="codigo" maxlength="9" required autocomplete="off" spellcheck="false" class="codigo-campo">
+  <button type="submit">Registrar</button>
+</form>
+
+<h2>Mis materias</h2>
+{% for m in materias %}
+<div class="caja">
+  <h3>{{ m['nombre'] }} <small>grupo {{ m['grupo'] }}</small>
+    {% if m['en_curso'] %}<span class="etiqueta">Clase en curso</span>
+      {% if m['registrado'] %}<span class="etiqueta verde">Ya registraste tu asistencia</span>{% endif %}{% endif %}</h3>
+  <p>Docente: {{ m['docente'] }}</p>
+  <p>Clases: {{ m['clases'] }} | Asistidas: {{ m['asistidas'] }} | Tardes: {{ m['tardes'] }} | Sin asistir: {{ m['ausentes'] }}</p>
+  <p>Horas de falla: <b>{{ m['horas_falla']|horas }}</b> de {{ m['limite'] }} permitidas</p>
+  {# Barra de horas de falla: un rectángulo cuyo ancho es el porcentaje (de 0 a 100) #}
+  <svg class="barra" viewBox="0 0 100 10" preserveAspectRatio="none" role="img"
+       aria-label="{{ m['porcentaje_horas'] }}% del límite de horas de falla">
+    <rect class="relleno {{ m['estado'] }}" x="0" y="0" width="{{ m['porcentaje_horas'] }}" height="10"></rect>
+  </svg>
+  <p>
+    {% if m['estado'] == 'perdida' %}<b class="rojo">Pierde la materia por inasistencia</b>
+    {% elif m['estado'] == 'riesgo' %}<b class="rojo">En riesgo: una ausencia más y pierdes la materia</b>
+    {% else %}Vas bien{% endif %}
+  </p>
+  <a href="{{ url_for('historial_estudiante', materia_id=m['id']) }}">Ver historial</a>
+</div>
+{% else %}
+<p>No estás inscrito en ninguna materia.</p>
+{% endfor %}
+{% endblock %}

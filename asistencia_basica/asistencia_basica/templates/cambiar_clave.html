@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Cambiar contraseña{% endblock %}
+{% block contenido %}
+<h1>Cambiar contraseña</h1>
+{% if obligatorio %}<p class="mensaje error">Debes cambiar tu contraseña temporal antes de continuar.</p>{% endif %}
+<form method="post" class="caja">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label for="clave-actual">Contraseña actual</label>
+  <input id="clave-actual" type="password" name="actual" required autocomplete="current-password">
+  <label for="clave-nueva">Contraseña nueva (mínimo 8, con letras y números)</label>
+  <input id="clave-nueva" type="password" name="nueva" required minlength="8" autocomplete="new-password">
+  <label for="clave-repetir">Repetir contraseña nueva</label>
+  <input id="clave-repetir" type="password" name="repetir" required minlength="8" autocomplete="new-password">
+  <button type="submit">Guardar</button>
+</form>
+{% endblock %}

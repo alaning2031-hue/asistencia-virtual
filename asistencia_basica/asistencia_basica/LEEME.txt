@@ -1,0 +1,72 @@
+SISTEMA DE ASISTENCIA VIRTUAL (versión básica) - Universidad de Pamplona
+=========================================================================
+Hecho con Python + Flask + SQLite. Casi sin JavaScript (solo para recargar el código y pedir confirmaciones).
+
+PASOS (en Windows, dentro de ESTA carpeta; "dir" debe mostrar app.py)
+  1) py -m pip install -r requirements.txt
+  2) py importar.py datos_simulados.xlsx       (carga usuarios, materias e inscripciones)
+  3) py app.py                                  (enciende el sistema)
+  4) Abrir http://127.0.0.1:8000
+Para detenerlo: Ctrl+C.   Para las pruebas:  py -m pytest -q
+
+USUARIOS SIMULADOS (todas las claves en credenciales_simuladas.xlsx)
+  3 administradores, 8 docentes, 60 estudiantes, 10 grupos de materias.
+  Admin:   daniel.diaz@unipamplona.edu.co / 5YdrgBE7D
+  Docente: felipe.pabon@unipamplona.edu.co / vYBzt3Rw9
+  Los demás admins y docentes: hoja "docentes y admins". Estudiantes: hoja "estudiantes por grupo".
+  Estudiantes 1-30: SIS301-A, SIS205-A, MAT201-A, FIS101-A, HUM110-A
+  Estudiantes 31-60: SIS301-B, SIS120-A, SIS410-A, MAT201-B, SIS250-A, HUM110-A
+
+DESDE EL CELULAR (misma red wifi): abrir http://IP-DEL-PC:8000 (la IP sale con ipconfig).
+Con túnel (cloudflared): definir antes  set PUBLIC_URL=https://tu-enlace.trycloudflare.com
+para que el QR apunte a ese enlace.
+
+ARCHIVOS
+  app.py            rutas y lógica (login, estudiante, docente, admin, reportes)
+  totp.py           código dinámico de 6 caracteres que cambia cada 20/30/45/60 s
+  basedatos.py      tablas y funciones de SQLite
+  importar.py       carga desde Excel
+  reiniciar_asistencia.py  deja todas las faltas en cero
+  configuracion.py  valores editables (dominio, intentos, duraciones)
+  templates/        páginas HTML      static/estilo.css  estilos
+  reporte_excel.py  reporte de asistencia en Excel con formato (colores, resumen, hoja de clases)
+  tests/            43 pruebas automáticas
+  clave_secreta.txt se crea sola al encender (firma las sesiones). No se comparte ni se borra.
+
+PUNTUALIDAD Y PÉRDIDA POR INASISTENCIA (valores en configuracion.py y en cada materia)
+  - Cada materia tiene: horas por clase (por defecto 4) y límite de horas de falla (por defecto 6).
+  - Hasta 15 min desde que el docente inicia la clase: Presente (0 horas de falla).
+  - Entre 15 y 30 min con el código: Tarde = 1 hora de falla.
+  - Después de 30 min el código ya no se acepta: el docente marca a mano e indica
+    cuántas horas de la clase faltó el estudiante (0 = a tiempo).
+  - No asistir a una clase = tantas horas de falla como dure la clase.
+  - Al llegar al límite de horas de falla el sistema marca "Pierde la materia por inasistencia".
+  - El admin crea y elimina usuarios (estudiante, docente o admin) en la pantalla Administración.
+  - El admin cambia horas por clase y límite en Materias > Administrar.
+  - Una materia puede tener varios grupos (mismo código, distinto grupo).
+  - El código anterior se acepta 8 s más después de cambiar (quien lo estaba escribiendo).
+  - Si el docente olvida cerrar la clase, se cierra sola (horas de la clase + 1 hora).
+  - El admin puede eliminar una materia (borra sus clases, asistencias e inscripciones).
+  - Si el admin inscribe a un estudiante cuando ya hubo clases, esas clases anteriores no le
+    cuentan como fallas (en el reporte salen como "No inscrito").
+
+ACTUALIZAR EL SERVIDOR (PythonAnywhere) CON ESTA VERSIÓN
+  1) Subir y descomprimir los archivos nuevos encima de los anteriores.
+  2) Para cargar los usuarios nuevos desde cero: borrar asistencia.db (se pierde lo registrado)
+     y ejecutar  python importar.py datos_simulados.xlsx  ; luego borrar datos_simulados.xlsx del servidor.
+     Si no se borra la base, la estructura se actualiza sola al recargar la página web.
+  3) Botón "Reload" en la pestaña Web.
+
+DEJAR LA ASISTENCIA EN CERO (para empezar como nueva)
+  py reiniciar_asistencia.py      (en PythonAnywhere: python reiniciar_asistencia.py)
+  Borra todas las clases y asistencias; conserva usuarios, materias e inscripciones.
+  Pide escribir SI para confirmar. Luego botón "Reload".
+
+LIMITACIONES
+  - El recuadro del código se recarga cada 2 s; la lista de la clase se
+    actualiza con el enlace "Actualizar lista" para no borrar lo que el docente escribe.
+  - El código dinámico es una versión simplificada de TOTP (RFC 6238).
+  - Las contraseñas son propias del sistema; usar las credenciales reales de la
+    universidad requiere autorización y conexión con su sistema.
+  - Para producción real se necesitaría HTTPS y una base de datos de servidor.
+
